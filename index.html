@@ -96,6 +96,14 @@
       z-index: 1;
     }
 
+    #glyphCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
     .crt-overlay {
       position: fixed;
       inset: 0;
@@ -380,6 +388,12 @@
       gap: 6px;
     }
 
+    .ff-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .term-prompt-line {
       display: flex;
       align-items: center;
@@ -585,214 +599,219 @@
       transition: opacity 0.3s ease;
     }
 
-    /* ── Taskbar ─────────────────────────────────────────────────────────────── */
+    /* ── Taskbar: flat hairline strip, three zones ─────────────────────────── */
     .taskbar {
       position: fixed;
       bottom: 0;
       left: 0;
       width: 100%;
       height: var(--taskbar-h);
-      background: rgba(4, 4, 6, 0.94);
-      border-top: 1px solid var(--border);
-      backdrop-filter: blur(20px);
+      background: #0b0b0b;
+      border-top: 1px solid #222222;
       z-index: 100;
       display: flex;
-      align-items: center;
+      align-items: stretch;
       justify-content: space-between;
-      padding: 0 12px;
       font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
     }
 
-    .taskbar-left {
+    .taskbar-left,
+    .taskbar-right {
       display: flex;
-      align-items: center;
-      gap: 10px;
-      height: 100%;
+      align-items: stretch;
+      min-width: 0;
     }
 
-    /* Clean KatOS button without icon */
     .os-logo-btn {
       font-family: 'JetBrains Mono', monospace;
       font-weight: 700;
-      font-size: 12px;
-      letter-spacing: 0.05em;
-      color: #ffffff;
-      text-shadow: var(--glow-subtle);
-      padding: 4px 10px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.05);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: #0b0b0b;
+      background: #e5e5e5;
+      border: 0;
+      padding: 0 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      transition: all 0.15s ease;
+      transition: background 0.15s ease;
     }
 
-    .os-logo-btn:hover {
-      background: rgba(255, 255, 255, 0.15);
-      border-color: #ffffff;
-      box-shadow: var(--glow-subtle);
-    }
+    .os-logo-btn:hover { background: #ffffff; }
+    .os-logo-btn:active { background: #888888; }
 
-    .taskbar-divider {
-      width: 1px;
-      height: 16px;
-      background: rgba(255, 255, 255, 0.12);
-      margin: 0 2px;
-    }
+    .taskbar-divider { display: none; }
 
     .taskbar-windows {
       display: flex;
-      align-items: center;
-      gap: 4px;
-      height: 100%;
+      align-items: stretch;
+      min-width: 0;
+      overflow: hidden;
     }
 
+    /* Window tabs: index + name; active tab carries a 1px top rule */
     .taskbar-win-btn {
+      font-family: inherit;
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      gap: 8px;
+      padding: 0 14px;
+      background: transparent;
+      border: 0;
+      border-right: 1px solid #1c1c1c;
       font-size: 11px;
-      color: var(--text-sub);
+      color: #888888;
       cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .taskbar-win-btn .tb-idx {
+      color: #555555;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .taskbar-win-btn:hover {
+      background: #141414;
+      color: #e5e5e5;
+    }
+
+    .taskbar-win-btn.active {
+      color: #ffffff;
+      background: #141414;
+    }
+
+    .taskbar-win-btn.active::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: #ffffff;
+    }
+
+    .taskbar-win-btn.active .tb-idx { color: #888888; }
+
+    .taskbar-win-btn.closed { color: #555555; }
+    .taskbar-win-btn.closed .tb-idx { color: #333333; }
+
+    .tb-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      border-left: 1px solid #1c1c1c;
+      color: #888888;
+    }
+
+    .music-track {
       max-width: 140px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      transition: all 0.15s ease;
-    }
-
-    .taskbar-win-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      border-color: var(--border-hover);
-    }
-
-    .taskbar-win-btn.active {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: #ffffff;
-      color: #fff;
-      box-shadow: var(--glow-subtle);
-    }
-
-    /* ── Micro-interactions: taskbar win buttons spring scale on click ──────── */
-    @keyframes btnSpring {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-      100% { transform: scale(1); }
-    }
-    .taskbar-win-btn:active {
-      animation: btnSpring 0.2s ease-out;
-    }
-
-    .taskbar-right {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    /* Music Player Widget in Taskbar */
-    .music-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 2px 8px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .music-icon {
       font-size: 11px;
-      color: #ffffff;
-      animation: spinDisc 3s linear infinite;
+      color: #888888;
     }
 
-    .music-icon.paused {
-      animation-play-state: paused;
-      color: var(--text-dim);
-    }
-
-    @keyframes spinDisc {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .music-track {
-      max-width: 160px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-size: 10px;
-      color: var(--text-sub);
-    }
+    .music-track.playing { color: #e5e5e5; }
 
     .player-btn {
       background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff;
-      width: 20px;
-      height: 20px;
+      border: 1px solid #333333;
+      color: #cccccc;
+      width: 22px;
+      height: 22px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       font-size: 9px;
-      transition: all 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
     .player-btn:hover {
-      background: #fff;
-      color: #000;
-      box-shadow: var(--glow-subtle);
+      border-color: #888888;
+      color: #ffffff;
     }
 
-    /* ── Micro-interactions: player button active 100ms scale 0.95 ──────────── */
     .player-btn:active {
-      transform: scale(0.95);
-      transition: transform 0.1s ease;
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
     }
 
-    .volume-slider {
-      width: 50px;
-      height: 3px;
-      -webkit-appearance: none;
-      appearance: none;
-      background: rgba(255, 255, 255, 0.25);
+    /* Volume: stepped segment meter (drag, wheel, arrow keys) */
+    .vol-meter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 2px;
+      cursor: ew-resize;
+      touch-action: none;
       outline: none;
     }
 
-    .volume-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 8px;
+    /* Keyboard focus: one white ring across every interactive control */
+    a:focus-visible,
+    button:focus-visible,
+    .taskbar-win-btn:focus-visible,
+    .os-logo-btn:focus-visible,
+    .vol-meter:focus-visible {
+      outline: 1px solid #ffffff;
+      outline-offset: -3px;
+    }
+
+    .vol-segs {
+      display: flex;
+      align-items: flex-end;
+      gap: 1px;
       height: 12px;
-      background: #ffffff;
-      cursor: pointer;
     }
 
-    /* System Tray Clock */
-    .tray-time {
+    .vol-seg {
+      width: 3px;
+      background: #262626;
+      transition: background 0.1s ease;
+    }
+
+    .vol-seg.hint { background: #444444; }
+    .vol-seg.on { background: #888888; }
+    .vol-seg.head { background: #ffffff; }
+
+    .vol-readout {
+      min-width: 3ch;
+      font-size: 11px;
+      color: #888888;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vol-meter:hover .vol-readout,
+    .vol-meter.dragging .vol-readout {
       color: #ffffff;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-shadow: var(--glow-subtle);
-      font-family: 'JetBrains Mono', monospace;
     }
 
-    /* ── Boot Sequence Screen (No Cursor) ───────────────────────────────────── */
+    .tray-time {
+      color: #e5e5e5;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+    }
+
+    .tray-date { color: #555555; }
+
+    /* ── Boot Screen: ASCII logo resolve + progress + service checklist ────── */
     #loadingScreen {
       position: fixed;
       inset: 0;
-      background: #000000;
+      background: #0b0b0b;
       z-index: 10000;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1);
       padding: 24px;
       user-select: none;
     }
@@ -804,88 +823,129 @@
 
     .boot-container {
       width: 100%;
-      max-width: 660px;
+      max-width: 620px;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: stretch;
+      font-family: 'JetBrains Mono', 'Space Mono', monospace;
     }
 
     .boot-logo {
-      font-family: 'Space Mono', 'Share Tech Mono', monospace;
-      font-size: 46px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(7px, calc((100vw - 48px) / 26), 14px);
+      line-height: 1.05;
+      white-space: pre;
       color: #ffffff;
-      text-shadow: 0 0 24px rgba(255, 255, 255, 0.85), 0 0 45px rgba(255, 255, 255, 0.35);
-      margin-bottom: 2px;
       align-self: center;
+      margin-bottom: 18px;
     }
 
-    .boot-kernel-ver {
-      font-family: 'Share Tech Mono', monospace;
+    .boot-logo .bl-row { display: block; }
+    .boot-logo .bl-noise { color: #3a3a3a; }
+
+    .boot-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
       font-size: 11px;
       color: #666666;
-      letter-spacing: 0.08em;
-      margin-bottom: 22px;
-      align-self: center;
+      letter-spacing: 0.04em;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #222222;
+      margin-bottom: 12px;
+    }
+
+    .boot-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: #888888;
+      margin-bottom: 12px;
+    }
+
+    .boot-bar {
+      flex: 1;
+      height: 2px;
+      background: #1c1c1c;
+      position: relative;
+    }
+
+    .boot-bar-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: #ffffff;
+    }
+
+
+    .boot-pct {
+      min-width: 4ch;
+      text-align: right;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .boot-stage {
+      font-size: 11px;
+      color: #555555;
+      margin-bottom: 10px;
+      min-height: 1.6em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .boot-log {
-      width: 100%;
-      font-family: 'JetBrains Mono', 'Space Mono', monospace;
       font-size: 11px;
       line-height: 1.6;
       color: #888888;
-      text-align: left;
-      min-height: 200px;
+      min-height: calc(1.6em * 6);
     }
 
     .boot-log-line {
-      opacity: 0;
-      transform: translateY(3px);
-      transition: opacity 0.14s ease, transform 0.14s ease;
       white-space: pre-wrap;
       word-break: break-word;
-      margin-bottom: 2px;
     }
 
-    .boot-log-line.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .boot-status-ok {
-      color: #10b981;
-      font-weight: 700;
-      text-shadow: 0 0 8px rgba(16, 185, 129, 0.45);
-    }
-
-    .boot-status-warn {
-      color: #f59e0b;
-      font-weight: 700;
-      text-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
-    }
+    .boot-status-ok { color: #e5e5e5; font-weight: 700; }
+    .boot-status-warn { color: #ef4444; font-weight: 700; }
 
     .boot-sub {
-      font-family: 'Space Mono', 'Share Tech Mono', monospace;
       font-size: 11px;
-      color: #777777;
-      letter-spacing: 0.12em;
-      text-transform: lowercase;
-      margin-top: 24px;
-      align-self: center;
-      opacity: 0;
-      transition: opacity 0.6s ease;
-      animation: pulseSub 1.8s infinite alternate;
+      color: #d0d0d0;
+      margin-top: 16px;
+      visibility: hidden;
     }
 
-    .boot-sub.visible {
-      opacity: 1;
+    .boot-sub.visible { visibility: visible; }
+
+    .boot-sub .boot-caret {
+      display: inline-block;
+      width: 0.6em;
+      height: 1.1em;
+      vertical-align: -0.2em;
+      background: #e5e5e5;
+      margin-left: 4px;
     }
 
-    @keyframes pulseSub {
-      from { opacity: 0.4; color: #666; }
-      to { opacity: 1; color: #ffffff; text-shadow: var(--glow-subtle); }
+    /* ── Window Spawn: taskbar katOS logo laser-projects each window ───────── */
+    .window.spawn-wait {
+      visibility: hidden;
+    }
+
+    #projector {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 9500;
+      pointer-events: none;
+    }
+
+    .os-logo-btn.emitting {
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
     }
 
     /* ── Desktop Right-Click Context Menu ────────────────────────────────────── */
@@ -1168,25 +1228,23 @@
       /* Mobile Taskbar */
       .taskbar {
         height: 44px;
-        padding: 0 12px;
       }
-      .taskbar-windows, .taskbar-divider {
+      .taskbar-windows, .taskbar-divider, .tray-date {
         display: none !important;
       }
       .os-logo-btn {
-        padding: 5px 12px;
+        padding: 0 14px;
         font-size: 12px;
       }
-      .music-bar {
-        gap: 10px;
-        padding: 3px 8px;
+      .tb-cell {
+        padding: 0 10px;
       }
       .player-btn {
         width: 28px !important;
         height: 28px !important;
         font-size: 11px !important;
       }
-      .volume-slider {
+      .vol-meter {
         display: none !important;
       }
       .music-track {
@@ -1209,8 +1267,8 @@
       .window.opening, .window.closing, .window.focus-pulse {
         animation: none !important;
       }
-      .boot-sub {
-        animation: none !important;
+      #projector {
+        display: none !important;
       }
     }
   </style>
@@ -1229,13 +1287,21 @@
     </div>
   </div>
 
-  <!-- ── Boot Sequence Screen (Systemd-Style Interactive Boot Log) ─────────── -->
-  <div id="loadingScreen" onclick="enterKatOS()">
+  <!-- ── Boot Screen (ASCII logo resolve, progress, service checklist) ───── -->
+  <div id="loadingScreen" role="dialog" aria-label="katOS boot screen" aria-live="polite">
     <div class="boot-container">
-      <div class="boot-logo">katOS</div>
-      <div class="boot-kernel-ver">Linux katOS 6.19.8-arch1-1-kat (tty1)</div>
+      <div class="boot-logo" id="bootLogo" aria-label="katOS"></div>
+      <div class="boot-meta">
+        <span>katOS 6.19.8-arch1-1-kat</span>
+        <span id="bootClock">tty1</span>
+      </div>
+      <div class="boot-progress">
+        <div class="boot-bar" id="bootBar"><div class="boot-bar-fill" id="bootBarFill"></div></div>
+        <span class="boot-pct" id="bootPct">0%</span>
+      </div>
+      <div class="boot-stage" id="bootStage">initializing</div>
       <div class="boot-log" id="bootLog"></div>
-      <div class="boot-sub" id="bootSub">[ click to enter ]</div>
+      <div class="boot-sub" id="bootSub">katR login: press any key<span class="boot-caret"></span></div>
     </div>
   </div>
 
@@ -1566,29 +1632,34 @@
   <!-- Taskbar -->
   <footer class="taskbar">
     <div class="taskbar-left">
-      <div class="os-logo-btn" id="osLogoBtn" onclick="handleOsLogoClick()" title="katOS Launcher / Scroll to Top">
+      <button type="button" class="os-logo-btn" id="osLogoBtn" onclick="handleOsLogoClick()" title="katOS Launcher / Scroll to Top">
         <span>katOS</span>
-      </div>
-      <div class="taskbar-divider"></div>
+      </button>
       <div class="taskbar-windows" id="taskbarWinContainer"></div>
     </div>
 
     <div class="taskbar-right">
-      <!-- Music Player Controls -->
-      <div class="music-bar">
-        <i class="fas fa-compact-disc music-icon paused" id="musicDisc"></i>
-        <span class="music-track" id="musicTrack">Beat 44</span>
-        <button class="player-btn" id="playBtn" onclick="togglePlay()" title="Play/Pause">
+      <div class="tb-cell">
+        <button class="player-btn" id="playBtn" onclick="togglePlay()" title="Play/Pause" aria-label="Play or pause music">
           <i class="fas fa-play" id="playIcon"></i>
         </button>
-        <input type="range" class="volume-slider" id="volSlider" min="0" max="100" value="45" title="Volume">
-        <button class="player-btn" onclick="cycleVizMode()" title="Switch Visualizer Mode">
+        <span class="music-track" id="musicTrack">Beat 44</span>
+      </div>
+      <div class="tb-cell">
+        <div class="vol-meter" id="volMeter" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45" title="Volume (drag, scroll, or arrow keys)">
+          <span class="vol-segs" id="volSegs"></span>
+          <span class="vol-readout" id="volReadout">045</span>
+        </div>
+      </div>
+      <div class="tb-cell">
+        <button class="player-btn" onclick="cycleVizMode()" title="Switch Visualizer Mode" aria-label="Switch visualizer mode">
           <i class="fas fa-sliders"></i>
         </button>
       </div>
-
-      <!-- System Tray Clock -->
-      <span class="tray-time" id="clock">00:00:00</span>
+      <div class="tb-cell">
+        <span class="tray-date" id="trayDate"></span>
+        <span class="tray-time" id="clock">00:00:00</span>
+      </div>
     </div>
   </footer>
 
@@ -1927,9 +1998,14 @@
         const titleText = titleEl ? titleEl.textContent : id;
         const iconClass = iconEl ? iconEl.className : 'fas fa-terminal';
 
-        const btn = document.createElement('div');
-        btn.className = 'taskbar-win-btn' + (win.classList.contains('active') && !win.classList.contains('minimized') ? ' active' : '');
-        btn.innerHTML = `<i class="${iconClass}"></i><span>${titleText}</span>`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isClosed = win.classList.contains('minimized') || win.classList.contains('spawn-wait');
+        btn.className = 'taskbar-win-btn' +
+          (win.classList.contains('active') && !isClosed ? ' active' : '') +
+          (isClosed ? ' closed' : '');
+        const idx = String(windowRegistry.indexOf(id) + 1).padStart(2, '0');
+        btn.innerHTML = `<span class="tb-idx">${idx}</span><span>${titleText}</span>`;
         btn.onclick = () => restoreWindow(id);
         container.appendChild(btn);
       });
@@ -1994,7 +2070,16 @@
 
         fastfetchArtEl.innerHTML = `<div style="margin-bottom:8px;text-align:center;">${logoAscii}</div><div>${specItems}</div>`;
       } else {
-        fastfetchArtEl.innerHTML = fastfetchLinesDesktop.map(l => `<div class="term-row">${l}</div>`).join('');
+        // Logo column and info column get their own spans so the projector can
+        // send one laser team to the Arch logo and another to the text.
+        fastfetchArtEl.innerHTML = fastfetchLinesDesktop.map(l => {
+          // Info always starts with markup (<b>, <span>, <i>); logo is plain text.
+          const cut = l.indexOf('<');
+          const logo = cut === -1 ? l : l.slice(0, cut);
+          const info = cut === -1 ? '' : l.slice(cut);
+          return `<div class="term-row"><span class="ff-logo">${logo}</span>` +
+            (info.trim() ? `<span class="ff-info">${info}</span>` : '') + '</div>';
+        }).join('');
       }
     }
     renderFastfetch();
@@ -2174,7 +2259,7 @@
   <b style="color:#ffffff">projects</b>       - list active web projects & links
   <b style="color:#ffffff">skills</b>         - show competencies & skills
   <b style="color:#ffffff">music</b>          - music play | pause | vol &lt;0-100&gt;
-  <b style="color:#ffffff">bg &lt;mode&gt;</b>       - change background (liquid, horizon, matrix, video)
+  <b style="color:#ffffff">bg &lt;mode&gt;</b>       - change background (glyph, liquid, horizon, matrix, video)
   <b style="color:#ffffff">catpic</b>         - fetch a fresh cat image
   <b style="color:#ffffff">whoami</b>         - print current session bio
   <b style="color:#ffffff">donate</b>         - crypto donation addresses (eth / btc)
@@ -2206,7 +2291,7 @@
 
         case 'cmatrix':
           setBgMode('matrix-rain');
-          out.innerHTML = `<span style="color:#00ff66; text-shadow:0 0 8px rgba(0,255,100,0.8); font-weight:bold;">[ CMATRIX PROTOCOL ENGAGED ]</span>\n"Wake up, oiupoyt... The matrix has you."\nKatOS digital rain is now cascading.\nType <b style="color:#ffffff">bg liquid</b> to return to Liquid Void.`;
+          out.innerHTML = `<span style="color:#ffffff; font-weight:bold;">[ CMATRIX PROTOCOL ENGAGED ]</span>\n"Wake up, oiupoyt... The matrix has you."\nKatOS digital rain is now cascading.\nType <b style="color:#ffffff">bg glyph</b> to return to the glyph cloud.`;
           break;
 
         case 'ls':
@@ -2288,7 +2373,10 @@
 
         case 'bg':
         case 'background':
-          if (arg === 'liquid' || arg === 'void' || arg === 'fluid') {
+          if (arg === 'glyph' || arg === 'cloud' || arg === 'ascii' || arg === 'text') {
+            setBgMode('ascii-field');
+            out.textContent = 'background set to: Glyph Cloud';
+          } else if (arg === 'liquid' || arg === 'void' || arg === 'fluid') {
             setBgMode('liquid-void');
             out.textContent = 'background set to: Liquid Void Fluid';
           } else if (arg === 'cyber' || arg === 'horizon') {
@@ -2302,7 +2390,7 @@
             out.textContent = 'background set to: Ambient Video';
           } else {
             cycleBgMode();
-            out.textContent = `background switched to: ${bgModes[currentBgModeIdx].name}\nusage: bg [liquid | horizon | matrix | video]`;
+            out.textContent = `background switched to: ${bgModes[currentBgModeIdx].name}\nusage: bg [glyph | liquid | horizon | matrix | video]`;
           }
           break;
 
@@ -2356,8 +2444,7 @@
     const bgMusic = document.getElementById('bgMusic');
     const playBtn = document.getElementById('playBtn');
     const playIcon = document.getElementById('playIcon');
-    const musicDisc = document.getElementById('musicDisc');
-    const volSlider = document.getElementById('volSlider');
+    const musicTrackEl = document.getElementById('musicTrack');
     const vizCanvas = document.getElementById('vizCanvas');
     const vizCtx = vizCanvas.getContext('2d');
     const vizIdleMsg = document.getElementById('vizIdleMsg');
@@ -2394,7 +2481,7 @@
       bgMusic.play().then(() => {
         isPlaying = true;
         playIcon.className = 'fas fa-pause';
-        musicDisc.classList.remove('paused');
+        musicTrackEl.classList.add('playing');
         startVisualizer();
       }).catch(err => {
         console.warn('Audio play prevented:', err);
@@ -2405,7 +2492,7 @@
       bgMusic.pause();
       isPlaying = false;
       playIcon.className = 'fas fa-play';
-      musicDisc.classList.add('paused');
+      musicTrackEl.classList.remove('playing');
       stopVisualizer();
     }
 
@@ -2417,16 +2504,65 @@
       }
     }
 
-    function setVolume(val) {
-      bgMusic.volume = val / 100;
-      volSlider.value = val;
+    // ── Volume meter: 16 stepped segments, white head marks the level ────────
+    const volMeter = document.getElementById('volMeter');
+    const volSegs = document.getElementById('volSegs');
+    const volReadout = document.getElementById('volReadout');
+    const VOL_SEGMENTS = 16;
+    let volumeLevel = 45;
+
+    for (let i = 0; i < VOL_SEGMENTS; i++) {
+      const seg = document.createElement('span');
+      seg.className = 'vol-seg';
+      seg.style.height = (4 + Math.round((i / (VOL_SEGMENTS - 1)) * 8)) + 'px';
+      volSegs.appendChild(seg);
     }
 
-    volSlider.addEventListener('input', e => {
-      setVolume(e.target.value);
+    function paintVolMeter(hintVal = null) {
+      const lit = Math.round((volumeLevel / 100) * VOL_SEGMENTS);
+      const hint = hintVal === null ? -1 : Math.round((hintVal / 100) * VOL_SEGMENTS);
+      [...volSegs.children].forEach((seg, i) => {
+        seg.className = 'vol-seg' +
+          (i < lit - 1 ? ' on' : i === lit - 1 ? ' head' : i < hint ? ' hint' : '');
+      });
+      volReadout.textContent = String(volumeLevel).padStart(3, '0');
+      volMeter.setAttribute('aria-valuenow', volumeLevel);
+    }
+
+    function setVolume(val) {
+      volumeLevel = Math.max(0, Math.min(100, Math.round(Number(val))));
+      bgMusic.volume = volumeLevel / 100;
+      paintVolMeter();
+    }
+
+    function volFromPointer(e) {
+      const r = volSegs.getBoundingClientRect();
+      return Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100);
+    }
+
+    volMeter.addEventListener('pointerdown', e => {
+      volMeter.setPointerCapture(e.pointerId);
+      volMeter.classList.add('dragging');
+      setVolume(volFromPointer(e));
+    });
+    volMeter.addEventListener('pointermove', e => {
+      if (volMeter.classList.contains('dragging')) setVolume(volFromPointer(e));
+      else paintVolMeter(volFromPointer(e));
+    });
+    ['pointerup', 'pointercancel'].forEach(t => volMeter.addEventListener(t, () => volMeter.classList.remove('dragging')));
+    volMeter.addEventListener('pointerleave', () => { if (!volMeter.classList.contains('dragging')) paintVolMeter(); });
+    volMeter.addEventListener('wheel', e => {
+      e.preventDefault();
+      setVolume(volumeLevel + (e.deltaY < 0 ? 5 : -5));
+    }, { passive: false });
+    volMeter.addEventListener('keydown', e => {
+      const step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key];
+      if (step) { e.preventDefault(); e.stopPropagation(); setVolume(volumeLevel + step); }
+      else if (e.key === 'Home') { e.preventDefault(); setVolume(0); }
+      else if (e.key === 'End') { e.preventDefault(); setVolume(100); }
     });
 
-    bgMusic.volume = volSlider.value / 100;
+    setVolume(volumeLevel);
     bgMusic.addEventListener('ended', () => {
       pauseMusic();
     });
@@ -2567,19 +2703,22 @@
     }
 
     const bgModes = [
+      { id: 'ascii-field',   name: 'Glyph Cloud' },
       { id: 'liquid-void',   name: 'Liquid Void Fluid' },
       { id: 'cyber-horizon', name: 'Cyber 3D Horizon' },
       { id: 'matrix-rain',   name: 'KatOS Digital Rain' },
       { id: 'video-ambient', name: 'Ambient Video' }
     ];
-    let currentBgModeIdx = 0; // Default: 'liquid-void'
-    const savedBg = safeStorageGet('katos_bg_mode');
+    // v2: ASCII field became the default; older saved choices are ignored once.
+    const BG_MODE_KEY = 'katos_bg_mode_v2';
+    let currentBgModeIdx = 0; // Default: 'ascii-field'
+    const savedBg = safeStorageGet(BG_MODE_KEY);
     if (savedBg && savedBg !== 'video-ambient') {
       const idx = bgModes.findIndex(m => m.id === savedBg);
       if (idx !== -1) currentBgModeIdx = idx;
     } else {
       currentBgModeIdx = 0;
-      safeStorageSet('katos_bg_mode', 'liquid-void');
+      safeStorageSet(BG_MODE_KEY, 'ascii-field');
     }
 
     function setBgMode(modeId, silent = false) {
@@ -2596,8 +2735,14 @@
     }
 
     function applyBgMode(silent = false) {
+      if (bgModes[currentBgModeIdx].id === 'ascii-field' && !setGlyphFieldVisible(true)) {
+        // No WebGL2: use the particle field instead.
+        currentBgModeIdx = bgModes.findIndex(m => m.id === 'liquid-void');
+      } else if (bgModes[currentBgModeIdx].id !== 'ascii-field') {
+        setGlyphFieldVisible(false);
+      }
       const mode = bgModes[currentBgModeIdx];
-      safeStorageSet('katos_bg_mode', mode.id);
+      safeStorageSet(BG_MODE_KEY, mode.id);
       if (mode.id === 'video-ambient') {
         bgVideo.style.display = 'block';
         tryLoadBgVideo();
@@ -2637,6 +2782,7 @@
     const shockwaves = [];
     window.addEventListener('mousedown', e => {
       if (e.target.closest('.window-body') || e.target.closest('input') || e.target.closest('.player-btn') || e.target.closest('.cmd-box')) return;
+      addGlyphRipple(e.clientX, e.clientY);
       if (shockwaves.length > 5) shockwaves.shift();
       shockwaves.push({
         x: e.clientX,
@@ -2656,6 +2802,7 @@
         bgMouse.targetY = t.clientY;
         bgMouse.active = true;
         if (!e.target.closest('.window-body') && !e.target.closest('input') && !e.target.closest('button') && !e.target.closest('.player-btn') && !e.target.closest('.cmd-box')) {
+          addGlyphRipple(t.clientX, t.clientY);
           if (shockwaves.length > 5) shockwaves.shift();
           shockwaves.push({
             x: t.clientX,
@@ -2689,14 +2836,21 @@
     });
 
     // ── Liquid Void Kinetic Particle Fluid ──────────────────────────────────
-    const FLUID_PARTICLE_COUNT = 380;
+    // Count scales with screen area (380 at ~1080p) so small screens do less work.
     const fluidParticles = [];
+    // Particles are drawn in batches: one path per (alpha level, width level)
+    // instead of one stroke() call and style string per particle.
+    const ALPHA_LEVELS = 8;
+    const SIZE_LEVELS = 3;
+    const fluidBuckets = Array.from({ length: ALPHA_LEVELS * SIZE_LEVELS }, () => []);
+    const ALPHA_STYLES = Array.from({ length: ALPHA_LEVELS }, (_, i) => `rgba(255, 255, 255, ${((i + 1) / ALPHA_LEVELS).toFixed(3)})`);
 
     function initFluidParticles() {
       fluidParticles.length = 0;
       const W = bgCanvas.width;
       const H = bgCanvas.height;
-      for (let i = 0; i < FLUID_PARTICLE_COUNT; i++) {
+      const count = Math.round(Math.max(120, Math.min(380, (W * H) / 4700)));
+      for (let i = 0; i < count; i++) {
         const x = Math.random() * W;
         const y = Math.random() * H;
         fluidParticles.push({
@@ -2730,6 +2884,639 @@
       curlVy = vy * invLen;
     }
 
+    // ── Glyph Cloud (default background) ────────────────────────────────────
+    // Modelled on the DeepSeek Harness home screen: a grid of small letters and
+    // digits, re-rolled twice a second, visible only where a slowly drifting
+    // value-noise cloud covers it. Clicking sends out a ripple that lights the
+    // glyphs it passes. Rendered by WebGL from two textures: a per-cell data
+    // texture (glyph, alpha, glow) and a glyph atlas. Falls back to the
+    // particle background when WebGL2 is unavailable.
+    const GC = {
+      fontSize: 10, cellW: 7, cellH: 15,
+      changeRate: 2,          // glyph re-rolls per second
+      digitRatio: 0.3,
+      cloudScale: 100, cloudSoftness: 0.1, cloudDrift: 8,  // px/s
+      patchScale: 60, patchFloor: 0.3,
+      idleAlpha: 0.16,        // dimmer than the reference: background, not content
+      rippleSpeed: 520, rippleWidth: 34, rippleLife: 2.2,  // px/s, px, s
+      glowDecay: 0.6, glowAlpha: 0.55, waveAlpha: 0.75,
+      updateMs: 1000 / 60,
+      autoRippleMin: 7, autoRippleMax: 16,   // s between ambient ripples
+      autoRippleAmp: 0.55                     // weaker than a click ripple
+    };
+    const GC_DIGITS = '0123456789';
+    const GC_GLYPHS = GC_DIGITS + 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+    function gcHash(x, y) {
+      let h = (x * 374761393 + y * 668265263) | 0;
+      h = Math.imul(h ^ (h >>> 13), 1274126177);
+      return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+    }
+    function gcValueNoise(x, y) {
+      const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+      const a = gcHash(xi, yi), b = gcHash(xi + 1, yi), c = gcHash(xi, yi + 1), d = gcHash(xi + 1, yi + 1);
+      const top = a + (b - a) * sx, bot = c + (d - c) * sx;
+      return top + (bot - top) * sy;
+    }
+    function gcFbm(x, y) {
+      return (gcValueNoise(x, y) * 4 + gcValueNoise(x * 2.1 + 7, y * 2.1 + 3) * 2 + gcValueNoise(x * 4.3 + 13, y * 4.3 + 11)) / 7;
+    }
+    const gcSmooth = v => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 - 2 * t); };
+
+    const GC_VERT = `#version 300 es
+void main() {
+  vec2 corner = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
+}`;
+    const GC_FRAG = `#version 300 es
+precision highp float;
+uniform sampler2D cells;
+uniform sampler2D atlas;
+uniform vec2 size;
+uniform vec2 grid;
+uniform vec2 cellPixels;
+uniform vec2 atlasCell;
+uniform float glyphCount;
+out vec4 color;
+void main() {
+  vec2 position = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
+  vec2 cell = min(floor(position / cellPixels), grid - 1.0);
+  vec2 local = position - cell * cellPixels;
+  vec4 data = texelFetch(cells, ivec2(cell), 0);
+  float glyph = floor(data.r * 255.0 + 0.5);
+  vec2 uv = vec2(glyph * atlasCell.x + local.x * atlasCell.x / cellPixels.x, local.y * atlasCell.y / cellPixels.y);
+  float coverage = texture(atlas, uv / vec2(glyphCount * atlasCell.x, atlasCell.y)).a;
+  float alpha = data.g * coverage;
+  vec3 ink = mix(vec3(0.78), vec3(1.0), data.b);
+  color = vec4(ink * alpha, alpha);
+}`;
+
+    const glyphField = {
+      canvas: null, gl: null, prog: null, uni: null, cellTex: null, atlasTex: null,
+      cols: 0, rows: 0, dpr: 1, data: null, glyph: null, glow: null, patch: null,
+      cloudCols: new Map(), phase: null, cellEpoch: null, lastUpdate: 0, ripples: [], nextAuto: 0, failed: false
+    };
+
+    function glyphFieldSetup() {
+      if (glyphField.gl || glyphField.failed) return !!glyphField.gl;
+      const canvas = document.createElement('canvas');
+      canvas.id = 'glyphCanvas';
+      const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
+      if (!gl) { glyphField.failed = true; return false; }
+      const compile = (type, src) => {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src); gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error('glyph shader: ' + gl.getShaderInfoLog(sh));
+        return sh;
+      };
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, GC_VERT));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, GC_FRAG));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('glyph program: ' + gl.getProgramInfoLog(prog));
+      gl.useProgram(prog);
+      const uni = {};
+      for (const n of ['cells', 'atlas', 'size', 'grid', 'cellPixels', 'atlasCell', 'glyphCount']) uni[n] = gl.getUniformLocation(prog, n);
+      const tex = (unit, filter) => {
+        const t = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        return t;
+      };
+      glyphField.cellTex = tex(0, gl.NEAREST);
+      glyphField.atlasTex = tex(1, gl.LINEAR);
+      gl.uniform1i(uni.cells, 0);
+      gl.uniform1i(uni.atlas, 1);
+      Object.assign(glyphField, { canvas, gl, prog, uni });
+      canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+      canvas.addEventListener('webglcontextrestored', () => {
+        Object.assign(glyphField, { gl: null, failed: false });
+        canvas.remove();
+        glyphFieldSetup();
+        initGlyphField();
+      });
+      bgCanvas.after(canvas);
+      return true;
+    }
+
+    function initGlyphField() {
+      if (!glyphField.gl) return;
+      const { gl, uni, canvas } = glyphField;
+      const W = window.innerWidth, H = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cols = Math.ceil(W / GC.cellW), rows = Math.ceil(H / GC.cellH);
+      canvas.width = Math.round(cols * GC.cellW * dpr);
+      canvas.height = Math.round(rows * GC.cellH * dpr);
+      canvas.style.width = cols * GC.cellW + 'px';
+      canvas.style.height = rows * GC.cellH + 'px';
+
+      // Glyph atlas: one row, white glyphs on transparent.
+      const aw = Math.ceil(GC.cellW * dpr), ah = Math.ceil(GC.cellH * dpr);
+      const atlas = document.createElement('canvas');
+      atlas.width = aw * GC_GLYPHS.length; atlas.height = ah;
+      const actx = atlas.getContext('2d');
+      actx.setTransform(aw / GC.cellW, 0, 0, ah / GC.cellH, 0, 0);
+      actx.font = `${GC.fontSize}px "JetBrains Mono", monospace`;
+      actx.textBaseline = 'middle'; actx.textAlign = 'center'; actx.fillStyle = '#fff';
+      for (let i = 0; i < GC_GLYPHS.length; i++) actx.fillText(GC_GLYPHS[i], i * GC.cellW + GC.cellW / 2, GC.cellH / 2);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, glyphField.atlasTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+      gl.uniform2f(uni.atlasCell, aw, ah);
+      gl.uniform1f(uni.glyphCount, GC_GLYPHS.length);
+
+      const n = cols * rows;
+      const patch = new Float32Array(n);
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const v = gcFbm((c * GC.cellW) / GC.patchScale + 31, (r * GC.cellH) / GC.patchScale + 17);
+        patch[r * cols + c] = GC.patchFloor + (1 - GC.patchFloor) * gcSmooth((v - 0.35) / 0.3);
+      }
+      Object.assign(glyphField, {
+        cols, rows, dpr, patch,
+        data: new Uint8Array(n * 4), glyph: new Uint8Array(n), glow: new Float32Array(n),
+        phase: Float32Array.from({ length: n }, () => Math.random()),
+        cellEpoch: new Int32Array(n).fill(-1),
+        lastUpdate: 0
+      });
+      glyphField.cloudCols.clear();
+      orca.alpha = new Float32Array(n);
+      orca.touched.length = 0;
+    }
+
+    // Cloud is sampled per column in cell units, so drifting by whole cells
+    // lets each column be computed once and reused until it scrolls away.
+    function glyphCloudColumn(colIndex) {
+      let col = glyphField.cloudCols.get(colIndex);
+      if (col) return col;
+      col = new Float32Array(glyphField.rows);
+      const coverage = 0.5;
+      for (let r = 0; r < glyphField.rows; r++) {
+        const v = gcFbm((colIndex * GC.cellW + GC.cellW / 2) / GC.cloudScale, (r * GC.cellH + GC.cellH / 2) / GC.cloudScale);
+        col[r] = gcSmooth((v - coverage + GC.cloudSoftness) / (2 * GC.cloudSoftness));
+      }
+      glyphField.cloudCols.set(colIndex, col);
+      return col;
+    }
+
+    function addGlyphRipple(x, y, amp = 1) {
+      if (glyphField.ripples.length > 6) glyphField.ripples.shift();
+      glyphField.ripples.push({ x, y, amp, t0: performance.now() });
+      orcaNotice(x, y, amp);
+    }
+
+    // ── Orca: an ASCII orca swimming through the glyph cloud ────────────────
+    // It is made of the field's own glyphs: a filled body brighter than the
+    // cloud, a brighter outline, and bright eye, belly and saddle patches. It swims in a shallow 3D
+    // volume (x, y, depth) so it can turn around by turning in depth: its
+    // side view foreshortens as it faces toward or away from you, then comes
+    // back mirrored. Heading, pitch and speed are driven by unrelated slow
+    // noise channels with a random seed, so the path never repeats.
+    const ORCA = {
+      length: 600,            // px at depth 0 (body ~10 glyph rows tall)
+      speed: 150,             // px/s cruise; energy spans ~0.7–1.2x, bursts add up to ~1.95x
+      maxPitch: 0.34,         // rad, free-swim climb/dive
+      headingK: 1.6, freeTurn: 0.45,     // free-swim heading spring and max rate
+      turnResponse: 2.2,      // 1/s: how quickly turn rate follows its target
+      turnRadiusMin: 150, turnRadiusMax: 240,
+      whimTurnEvery: 28,      // s, mean time between open-water turnarounds
+      rollRate: 3.2,          // rad/s
+      burstEvery: 9,          // s, mean time between sprint bursts
+      beatAmp: 0.045, bendGain: 0.45,
+      strideBodies: 0.9,      // body lengths travelled per tail beat (real orcas ~0.8–1)
+      chaseTurnRadius: 150,   // px, tightest arc while heading for a ripple
+      chaseTimeout: 12,       // s before it loses interest in a ripple
+      bodyA: 0.55, patchA: 1.0, edgeA: 1.0, wakeGlow: 0.55
+    };
+    const orca = {
+      x: 0, y: 0, z: 0.4, theta: 0, omega: 0, roll: 0, v: ORCA.speed, phase: 0,
+      beat: ORCA.beatAmp, turn: null, turnCooldown: 0, burst: null, target: null,
+      seed: Math.random() * 1000, alive: false, alpha: null, touched: []
+    };
+    // Sample points inside one cell (3 x 3) for soft, sub-cell edges.
+    const ORCA_SUB = [[-2.3, -5], [0, -5], [2.3, -5], [-2.3, 0], [0, 0], [2.3, 0], [-2.3, 5], [0, 5], [2.3, 5]];
+
+    function orcaSpawn(W, H) {
+      const fromLeft = Math.random() < 0.5;
+      orca.x = fromLeft ? -ORCA.length * 0.6 : W + ORCA.length * 0.6;
+      orca.y = H * (0.25 + Math.random() * 0.4);
+      orca.z = 0.2 + Math.random() * 0.5;
+      orca.theta = fromLeft ? 0 : Math.PI;
+      orca.roll = orca.theta;
+      orca.omega = 0;
+      orca.turn = null;
+      orca.alive = true;
+    }
+
+    // Silhouette in body units: s = 0 at the nose to 1 at the fluke tips,
+    // w = height above the centre line. Returns 0 outside, else brightness.
+    function orcaSample(s, w) {
+      if (s < 0 || s > 1) return 0;
+      let top, bot;
+      if (s <= 0.86) {
+        const q = s / 0.86;
+        const h = Math.max(0.022, 0.125 * Math.pow(Math.sin(Math.PI * Math.pow(q, 0.75)), 0.9));
+        top = h * 0.92; bot = -h * 1.08;
+      } else {
+        // Flukes: a smooth fan with rounded tips and a soft centre notch.
+        const k = (s - 0.86) / 0.14;
+        const h = 0.022 + 0.095 * Math.sin(k * Math.PI * 0.5) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, k - 0.75) / 0.25, 2)));
+        const notch = 0.035 * Math.pow(Math.max(0, (k - 0.62) / 0.38), 1.5);
+        if (Math.abs(w) < notch) return 0;
+        top = h; bot = -h;
+      }
+      if (w <= top && w >= bot) {
+        const eye = ((s - 0.2) / 0.055) ** 2 + ((w - 0.035) / 0.022) ** 2 < 1;
+        const belly = s > 0.04 && s < 0.62 && w < bot * 0.35;
+        if (eye || belly) return ORCA.patchA;
+        if (s > 0.55 && s < 0.68 && w > top * 0.55) return ORCA.patchA * 0.6; // saddle
+        return ORCA.bodyA;
+      }
+      // Dorsal fin: tall and swept back, built from smooth curves. The tip
+      // leans back as the fin rises; the leading edge is convex, the trailing
+      // edge concave, and both blend into the back without a corner.
+      if (w > top && s > 0.34 && s < 0.6) {
+        const hgt = w - top;
+        if (hgt <= 0.2) {
+          const t = hgt / 0.2;                       // 0 at the back, 1 at the tip
+          const lean = 0.09 * t * t;                 // tip sweeps toward the tail
+          const half = 0.1 * Math.pow(1 - t, 0.62);  // fin narrows smoothly to a point
+          const centre = 0.455 + lean;
+          if (Math.abs(s - centre) <= half * (s < centre ? 1 : 0.55 + 0.45 * (1 - t))) return ORCA.bodyA;
+        }
+      }
+      // Pectoral fin: a rounded paddle hanging down and back.
+      if (w < bot && s > 0.2 && s < 0.4) {
+        const d = bot - w;
+        if (d <= 0.085) {
+          const t = d / 0.085;
+          const centre = 0.27 + 0.05 * t;
+          const half = 0.055 * Math.sqrt(Math.max(0, 1 - t * t));
+          if (Math.abs(s - centre) <= half) return ORCA.bodyA;
+        }
+      }
+      return 0;
+    }
+
+    // Silhouette baked once into a grid over s ∈ [0,1], w ∈ [-0.35,0.35];
+    // lookups replace ~450 ns of shape math per sample.
+    const ORCA_LUT_S = 512, ORCA_LUT_W = 224, ORCA_W_MIN = -0.35, ORCA_W_SPAN = 0.7;
+    const orcaLut = new Float32Array(ORCA_LUT_S * ORCA_LUT_W);
+    for (let j = 0; j < ORCA_LUT_W; j++) {
+      const w = ORCA_W_MIN + ((j + 0.5) / ORCA_LUT_W) * ORCA_W_SPAN;
+      for (let i = 0; i < ORCA_LUT_S; i++) orcaLut[j * ORCA_LUT_S + i] = orcaSample((i + 0.5) / ORCA_LUT_S, w);
+    }
+    // Tail sway per s, refreshed each frame (sin/pow once per column, not per sample).
+    const orcaSway = new Float32Array(ORCA_LUT_S);
+    const orcaSwayShape = Float32Array.from({ length: ORCA_LUT_S }, (_, i) => Math.pow((i + 0.5) / ORCA_LUT_S, 3));
+
+    // Motion lives in the screen plane. Free swimming keeps the heading near
+    // horizontal; a turnaround is a full U-shaped loop (radius 150–240 px)
+    // that sweeps the nose up or down and back, so it travels around the
+    // arc instead of pivoting on the spot. Through the vertical part of the
+    // loop it rolls 180° so it comes out belly-down. Turn rate, roll and speed
+    // all ease toward their targets; speed also takes random short bursts.
+    const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+
+    function orcaStartTurn(H) {
+      const R = ORCA.turnRadiusMin + Math.random() * (ORCA.turnRadiusMax - ORCA.turnRadiusMin);
+      const roomUp = orca.y - 2 * R - H * 0.06;
+      const roomDown = H * 0.94 - orca.y - 2 * R;
+      let up = roomUp > 0 && roomDown > 0 ? Math.random() < 0.5 : roomUp > roomDown;
+      // ω > 0 turns the heading counter-clockwise: a right-facing orca curls
+      // upward, a left-facing one curls downward.
+      const ccw = Math.cos(orca.theta) >= 0 ? up : !up;
+      orca.turn = { dir: ccw ? 1 : -1, R, done: 0 };
+    }
+
+    // A ripple catches the orca's attention: it abandons any turnaround and
+    // swims toward the ripple's centre along arcs no tighter than
+    // chaseTurnRadius, eases off as it arrives, then goes back to wandering.
+    function orcaNotice(x, y, amp = 1) {
+      if (!orca.alive) return;
+      // Pull is clamped into a comfortable swimming area, so a ripple by the
+      // edge draws it toward that side without sending it off screen.
+      const W = window.innerWidth, H = window.innerHeight - 40;
+      const tx = Math.max(W * 0.1, Math.min(W * 0.9, x));
+      const ty = Math.max(H * 0.15, Math.min(H * 0.85, y));
+      // Interest falls with distance and ripple strength; an ambient ripple
+      // does not steal it from a click it is already chasing.
+      const interest = amp / (1 + Math.hypot(tx - orca.x, ty - orca.y) / 600);
+      if (orca.target && interest < orca.target.interest * 1.2) return;
+      orca.target = { x: tx, y: ty, t: 0, interest };
+      orca.turn = null;
+    }
+
+    function orcaUpdate(dt, W, H, sec) {
+      if (!orca.alive) orcaSpawn(W, H);
+      const n = k => gcValueNoise(sec * (0.05 + k * 0.02) + orca.seed * (1 + k * 0.31), 3.7 + k * 5.3) * 2 - 1;
+      const smooth = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+      const facingRight = Math.cos(orca.theta) >= 0;
+      orca.turnCooldown = Math.max(0, orca.turnCooldown - dt);
+
+      // Start a turnaround near the edge it is heading for, or now and then
+      // in open water so the rhythm is not edge-to-edge every time.
+      // Drifted out of frame (window resized, long chase): come back in.
+      if (!orca.target && (orca.x < -ORCA.length * 0.3 || orca.x > W + ORCA.length * 0.3 || orca.y < -60 || orca.y > H + 60)) {
+        orca.turn = null;
+        orca.target = { x: W * 0.5, y: H * 0.5, t: 0, interest: 0.1 };
+      }
+      if (!orca.turn && !orca.target && orca.turnCooldown <= 0) {
+        const margin = W * 0.16 + ORCA.turnRadiusMax;
+        const nearEdge = facingRight ? orca.x > W - margin : orca.x < margin;
+        const whim = orca.x > W * 0.3 && orca.x < W * 0.7 && Math.random() < dt / ORCA.whimTurnEvery;
+        if (nearEdge || whim) orcaStartTurn(H);
+      }
+
+      let omegaT, chase = 0;
+      if (orca.target) {
+        const tg = orca.target;
+        tg.t += dt;
+        const dx = tg.x - orca.x, dy = tg.y - orca.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 70 || tg.t > ORCA.chaseTimeout) {
+          orca.target = null;
+          orca.turnCooldown = 1.5;
+        } else {
+          let want = Math.atan2(-dy, dx);
+          const diff = angDiff(want, orca.theta);
+          // Target behind and close: it cannot reach it inside its turning
+          // circle, so it swims on a little before coming round.
+          const R = ORCA.chaseTurnRadius;
+          const ahead = dx * Math.cos(orca.theta) - dy * Math.sin(orca.theta);
+          if (Math.abs(diff) > 1.4 && dist < 2.2 * R && ahead < 0) want = orca.theta;
+          // Commit to one turning direction per chase so it never dithers
+          // between left and right when the target is nearly behind it.
+          let d = angDiff(want, orca.theta);
+          if (Math.abs(d) > 2.6 && tg.dir) d = tg.dir * Math.abs(d);
+          else if (Math.abs(d) > 0.3) tg.dir = Math.sign(d);
+          // Speed-independent cap: never tighter than R even when slow.
+          const maxW = Math.max(orca.v, ORCA.speed * 0.6) / R;
+          omegaT = Math.max(-maxW, Math.min(maxW, d * 1.8));
+          // Keep it in frame while chasing.
+          const edge = smooth(H * 0.08, -40, orca.y) - smooth(H * 0.92, H + 40, orca.y);
+          if (edge) omegaT += edge * maxW * (Math.cos(orca.theta) >= 0 ? -1 : 1);
+          // Interest: quick when far, easing off over the last 220 px.
+          chase = smooth(70, 220, dist);
+        }
+      }
+      if (omegaT === undefined && orca.turn) {
+        const remaining = Math.PI - orca.turn.done;
+        omegaT = orca.turn.dir * (orca.v / orca.turn.R) * Math.min(1, Math.max(0.15, remaining / 0.6));
+        if (remaining <= 0.04) { orca.turn = null; orca.turnCooldown = 2.5; }
+      } else if (omegaT === undefined) {
+        // Free swim: gentle climbs and dives around a wandering home height.
+        let pitch = n(2) * ORCA.maxPitch;
+        const homeY = H * (0.5 + 0.32 * n(5));
+        pitch += Math.max(-1, Math.min(1, (orca.y - homeY) / (H * 0.35))) * ORCA.maxPitch * 0.7;
+        pitch += smooth(H * 0.82, H, orca.y) * ORCA.maxPitch * 1.6;
+        pitch -= smooth(H * 0.18, 0, orca.y) * ORCA.maxPitch * 1.6;
+        const thetaT = facingRight ? pitch : Math.PI - pitch;
+        omegaT = Math.max(-ORCA.freeTurn, Math.min(ORCA.freeTurn, angDiff(thetaT, orca.theta) * ORCA.headingK));
+      }
+      orca.omega += (omegaT - orca.omega) * (1 - Math.exp(-dt * ORCA.turnResponse));
+      orca.theta += orca.omega * dt;
+      if (orca.turn) orca.turn.done += orca.omega * orca.turn.dir * dt;
+
+      // Roll toward belly-down for the current facing; through the vertical
+      // part of a loop this reads as the body spinning over. Hysteresis keeps
+      // it from flip-flopping while the heading is near vertical.
+      const cosT = Math.cos(orca.theta);
+      if (cosT > 0.25) orca.rollSide = 0;
+      else if (cosT < -0.25) orca.rollSide = Math.PI;
+      const rollT = orca.rollSide ?? (cosT >= 0 ? 0 : Math.PI);
+      orca.roll += Math.max(-ORCA.rollRate, Math.min(ORCA.rollRate, angDiff(rollT, orca.roll) * 4)) * dt;
+
+      // Depth only changes size, slowly.
+      orca.z = Math.max(0.08, Math.min(0.9, 0.45 + 0.4 * n(6)));
+
+      // Speed: cruise energy (strokes vs glides) plus random sprint bursts.
+      const energy = 0.5 + 0.5 * n(4);
+      const stroke = smooth(0.2, 0.5, energy);
+      if (!orca.burst && Math.random() < dt / ORCA.burstEvery) {
+        orca.burst = { t: 0, dur: 1.4 + Math.random() * 1.8, gain: 0.45 + Math.random() * 0.5 };
+      }
+      let burst = 0, burstGain = 0;
+      if (orca.burst) {
+        const u = orca.burst.t / orca.burst.dur;
+        burst = u < 0.2 ? smooth(0, 0.2, u) : 1 - smooth(0.2, 1, u);  // quick kick, long coast
+        burstGain = orca.burst.gain * burst;
+        orca.burst.t += dt;
+        if (orca.burst.t >= orca.burst.dur) orca.burst = null;
+      }
+      // Tail beat is tied to speed, like a real swimmer: one full stroke per
+      // ~0.9 body lengths travelled. At cruise that is ~0.3 Hz, a slow sweep.
+      const bodyPx = ORCA.length * (1.1 - 0.45 * orca.z);
+      const beatHz = orca.v / (ORCA.strideBodies * bodyPx);
+      orca.phase += 2 * Math.PI * beatHz * dt;
+      const effort = Math.max(stroke, burst, chase * 0.7);
+      const beatTarget = ORCA.beatAmp * (0.35 + 0.65 * effort) * (1 + 0.25 * burst);
+      orca.beat += (beatTarget - orca.beat) * (1 - Math.exp(-dt * 1.5));
+      const surge = 1 + 0.08 * effort * Math.max(0, Math.sin(orca.phase));
+      let vTarget = ORCA.speed * (0.7 + 0.5 * energy) * (1 + burstGain) * surge;
+      // Pursuit: up to ~1.6x cruise while far, easing to ~0.6x on arrival.
+      if (orca.target) vTarget = Math.max(vTarget * (0.6 + 0.4 * chase), ORCA.speed * (0.6 + chase));
+      orca.v += (vTarget - orca.v) * (1 - Math.exp(-dt * (vTarget > orca.v ? 3.5 : 0.7)));
+
+      orca.x += orca.v * Math.cos(orca.theta) * dt;
+      orca.y -= orca.v * Math.sin(orca.theta) * dt;
+    }
+
+    function orcaStamp() {
+      const { cols, rows, glow } = glyphField;
+      const alpha = orca.alpha;
+      for (const i of orca.touched) alpha[i] = 0;
+      orca.touched.length = 0;
+
+      const scale = 1.1 - 0.45 * orca.z;
+      const fade = 1 - 0.3 * orca.z;
+      const Hs = ORCA.length * scale;
+      const Lp = Hs;
+      // Nose direction in screen space (y down) and roll as a height scale;
+      // the floor keeps a sliver of body visible mid-roll.
+      const ca = Math.cos(orca.theta), sa = -Math.sin(orca.theta);
+      const rc = Math.cos(orca.roll);
+      const rs = (rc < 0 ? -1 : 1) * Math.max(0.16, Math.abs(rc));
+      // Tight bounds: the rotated body box (length Lp, height ~0.42 Hs).
+      const hx = Lp / 2, hy = 0.24 * Hs;
+      const ex = Math.abs(ca) * hx + Math.abs(sa) * hy + GC.cellW;
+      const ey = Math.abs(sa) * hx + Math.abs(ca) * hy + GC.cellH;
+      const c0 = Math.max(0, Math.floor((orca.x - ex) / GC.cellW)), c1 = Math.min(cols - 1, Math.ceil((orca.x + ex) / GC.cellW));
+      const r0 = Math.max(0, Math.floor((orca.y - ey) / GC.cellH)), r1 = Math.min(rows - 1, Math.ceil((orca.y + ey) / GC.cellH));
+      const k = 2 * Math.PI * 0.85;
+      // Tail wave plus whole-body bend along the arc of a turn: the tail sits
+      // on the curve behind the head, i.e. displaced toward the turn centre.
+      const bend = Math.max(-0.6, Math.min(0.6, (orca.omega / Math.max(60, orca.v)) * Hs * ORCA.bendGain)) * (rs < 0 ? -1 : 1);
+      for (let i = 0; i < ORCA_LUT_S; i++) {
+        const sv = (i + 0.5) / ORCA_LUT_S;
+        orcaSway[i] = orca.beat * Math.sin(orca.phase - k * sv) * orcaSwayShape[i] + bend * (sv - 0.35) * (sv - 0.35);
+      }
+      const invLp = 1 / Lp, invHs = 1 / (Hs * rs);
+      const wScale = ORCA_LUT_W / ORCA_W_SPAN;
+      const tailIdx = (0.8 * ORCA_LUT_S) | 0;
+      const sampleAt = (dx, dy) => {
+        const s = 0.5 - (dx * ca + dy * sa) * invLp;
+        if (s < 0 || s >= 1) return -1;
+        const si = (s * ORCA_LUT_S) | 0;
+        const w = (dx * sa - dy * ca) * invHs - orcaSway[si];
+        const wj = ((w - ORCA_W_MIN) * wScale) | 0;
+        if (wj < 0 || wj >= ORCA_LUT_W) return 0;
+        const v = orcaLut[wj * ORCA_LUT_S + si];
+        return v > 0 ? (si > tailIdx ? v + 10 : v) : 0;  // +10 flags tail
+      };
+
+      for (let r = r0; r <= r1; r++) {
+        for (let c = c0; c <= c1; c++) {
+          const cx = c * GC.cellW + GC.cellW / 2 - orca.x;
+          const cy = r * GC.cellH + GC.cellH / 2 - orca.y;
+          // Quick reject: centre plus two corners all miss -> outside.
+          const centre = sampleAt(cx, cy);
+          if (centre <= 0 && sampleAt(cx - 3.5, cy - 7.5) <= 0 && sampleAt(cx + 3.5, cy + 7.5) <= 0) continue;
+          // Interior fast path: if the centre and all four corners land on the
+          // same value, the cell is uniformly inside; skip the 9-point pass.
+          if (centre > 0) {
+            const c1v = sampleAt(cx - 3.5, cy - 7.5), c2v = sampleAt(cx + 3.5, cy - 7.5);
+            const c3v = sampleAt(cx - 3.5, cy + 7.5), c4v = sampleAt(cx + 3.5, cy + 7.5);
+            if (c1v === centre && c2v === centre && c3v === centre && c4v === centre) {
+              const i = r * cols + c;
+              const v = centre > 10 ? centre - 10 : centre;
+              alpha[i] = v * fade;
+              orca.touched.push(i);
+              if (centre > 10) glow[i] = Math.max(glow[i], ORCA.wakeGlow * fade);
+              continue;
+            }
+          }
+          let patchHits = 0, hit = 0, tail = false;
+          for (const [ox, oy] of ORCA_SUB) {
+            // Tail beat is applied inside sampleAt: the back half sways, growing toward the flukes.
+            let v = sampleAt(cx + ox, cy + oy);
+            if (v <= 0) continue;
+            if (v > 10) { tail = true; v -= 10; }
+            hit++;
+            if (v > ORCA.bodyA) patchHits++;
+          }
+          if (!hit) continue;
+          // Partly covered cell = silhouette edge; else body or patch.
+          const i = r * cols + c;
+          const v = hit < ORCA_SUB.length ? ORCA.edgeA * (0.55 + 0.45 * hit / ORCA_SUB.length)
+            : patchHits * 2 > hit ? ORCA.patchA : ORCA.bodyA;
+          alpha[i] = v * fade;
+          orca.touched.push(i);
+          // Wake: the flukes leave a short glow trail behind them.
+          if (tail) glow[i] = Math.max(glow[i], ORCA.wakeGlow * fade);
+        }
+      }
+    }
+
+    function renderGlyphField(timestamp) {
+      if (!glyphField.gl) return;
+      if (timestamp - glyphField.lastUpdate < GC.updateMs - 1) return;
+      const dt = Math.min(0.1, (timestamp - (glyphField.lastUpdate || timestamp)) / 1000);
+      glyphField.lastUpdate = timestamp;
+      const { gl, uni, canvas, cols, rows, data, glyph, glow, patch } = glyphField;
+      const sec = timestamp / 1000;
+
+      // Each cell re-rolls on its own phase, so changes trickle continuously
+      // instead of the whole grid flipping at once.
+      // Scanned at 20 Hz: cells change every ~500 ms, so 50 ms granularity is
+      // invisible and saves two thirds of this loop.
+      const phase = glyphField.phase;
+      const rate = GC.changeRate;
+      const rollDue = timestamp - (glyphField.lastRoll || 0) >= 50;
+      if (rollDue) glyphField.lastRoll = timestamp;
+      for (let i = 0; rollDue && i < cols * rows; i++) {
+        const epoch = Math.floor(sec * rate + phase[i]);
+        if (epoch === glyphField.cellEpoch[i]) continue;
+        glyphField.cellEpoch[i] = epoch;
+        const c = i % cols, r = (i / cols) | 0;
+        const isDigit = gcHash(c * 7 + epoch * 13, r * 11 + epoch * 3) < GC.digitRatio;
+        const pick = gcHash(c * 131 + epoch, r * 197 + epoch * 7);
+        glyph[i] = isDigit ? Math.floor(pick * 10) : 10 + Math.floor(pick * 52);
+      }
+
+      // Ambient ripple at a random spot every few seconds.
+      const nowMs = performance.now();
+      if (!glyphField.nextAuto) glyphField.nextAuto = nowMs + 4000;
+      if (nowMs >= glyphField.nextAuto) {
+        addGlyphRipple(Math.random() * window.innerWidth, Math.random() * (window.innerHeight - 40), GC.autoRippleAmp);
+        glyphField.nextAuto = nowMs + (GC.autoRippleMin + Math.random() * (GC.autoRippleMax - GC.autoRippleMin)) * 1000;
+      }
+
+      // Drift in sub-cell steps: blend each cell between its two neighbouring
+      // cloud columns by the fractional offset, so the cloud glides instead of
+      // jumping a whole cell at a time.
+      const drift = (sec * GC.cloudDrift) / GC.cellW;
+      const shift = Math.floor(drift);
+      const frac = drift - shift;
+      for (const k of glyphField.cloudCols.keys()) if (k < shift) glyphField.cloudCols.delete(k);
+
+      const now = performance.now();
+      glyphField.ripples = glyphField.ripples.filter(rp => (now - rp.t0) / 1000 < GC.rippleLife);
+      const ripples = glyphField.ripples.map(rp => {
+        const age = (now - rp.t0) / 1000;
+        return { x: rp.x, y: rp.y, R: age * GC.rippleSpeed, amp: rp.amp * Math.pow(1 - age / GC.rippleLife, 1.5) };
+      });
+      orcaUpdate(dt, window.innerWidth, window.innerHeight - 40, sec);
+      orcaStamp();
+      const orcaA = orca.alpha;
+
+      const decay = Math.exp(-dt / GC.glowDecay);
+      const idle = GC.idleAlpha * (1 + (typeof bgBass === 'number' ? bgBass : 0) * 0.4);
+      const invW = 1 / GC.rippleWidth;
+
+      for (let c = 0; c < cols; c++) {
+        const cloudA = glyphCloudColumn(c + shift);
+        const cloudB = glyphCloudColumn(c + shift + 1);
+        const px = c * GC.cellW + GC.cellW / 2;
+        for (let r = 0; r < rows; r++) {
+          const i = r * cols + c;
+          let wave = 0;
+          if (ripples.length) {
+            const py = r * GC.cellH + GC.cellH / 2;
+            for (let k = 0; k < ripples.length; k++) {
+              const rp = ripples[k];
+              const dx = px - rp.x, dy = py - rp.y;
+              const off = (Math.sqrt(dx * dx + dy * dy) - rp.R) * invW;
+              if (off > -2.5 && off < 2.5) wave = Math.max(wave, Math.exp(-off * off) * rp.amp);
+            }
+          }
+          const g = Math.max(glow[i] * decay, wave);
+          glow[i] = g < 0.01 ? 0 : g;
+          const cloud = cloudA[r] + (cloudB[r] - cloudA[r]) * frac;
+          let a = idle * cloud * (0.55 + 0.45 * patch[i]);
+          // The orca is opaque: inside it, its own brightness replaces the cloud.
+          if (orcaA[i] > 0) a = orcaA[i];
+          if (glow[i] > 0) a = Math.min(1, a + patch[i] * (glow[i] * GC.glowAlpha + wave * GC.waveAlpha));
+          const o = i * 4;
+          data[o] = glyph[i];
+          data[o + 1] = a < 0.01 ? 0 : Math.round(a * 255);
+          data[o + 2] = glow[i] > 0 ? Math.round(wave * 255) : 0;
+        }
+      }
+
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(uni.size, canvas.width, canvas.height);
+      gl.uniform2f(uni.grid, cols, rows);
+      gl.uniform2f(uni.cellPixels, GC.cellW * glyphField.dpr, GC.cellH * glyphField.dpr);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, glyphField.cellTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    function setGlyphFieldVisible(on) {
+      if (on && !glyphFieldSetup()) return false;
+      if (glyphField.canvas) glyphField.canvas.style.display = on ? 'block' : 'none';
+      if (on && !glyphField.cols) initGlyphField();
+      return true;
+    }
+
     // Matrix Rain Setup
     let mCols = 0;
     let mDrops = [];
@@ -2745,15 +3532,21 @@
       bgCanvas.height = window.innerHeight;
       initFluidParticles();
       initMatrixDrops();
+      if (glyphField.gl) initGlyphField();
       renderFastfetch();
       if (typeof resizeVizCanvas === 'function') resizeVizCanvas();
     }
+    // Debounced: a drag-resize fires dozens of events; re-seed once it settles.
+    let resizeTimer = null;
     window.addEventListener('resize', () => {
-      resizeBgCanvas();
-      if (Math.abs(window.innerWidth - lastTrackedWidth) > 60) {
-        lastTrackedWidth = window.innerWidth;
-        autoSpaceWindows();
-      }
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        resizeBgCanvas();
+        if (Math.abs(window.innerWidth - lastTrackedWidth) > 60) {
+          lastTrackedWidth = window.innerWidth;
+          autoSpaceWindows();
+        }
+      }, 120);
     });
     resizeBgCanvas();
 
@@ -2768,12 +3561,23 @@
       return { bass, mid, energy: (bass * 0.65 + mid * 0.35) };
     }
 
-    let lastAudioBeat = 0;
     let gridOffset = 0;
+    let bgBass = 0;
+    let bgCleared = false;
+    let horizonGrad = null;
+    let horizonGradKey = '';
+    // Simulation is tuned per 60 Hz frame; on 120/144 Hz screens skip extra
+    // frames so motion speed and cost stay the same.
+    const BG_FRAME_MS = 1000 / 60;
+    let lastBgFrame = 0;
 
     function renderBgFrame(timestamp) {
       requestAnimationFrame(renderBgFrame);
       if (document.hidden) return; // Full GPU/CPU pause on inactive tab
+      if (timestamp - lastBgFrame < BG_FRAME_MS - 1) return;
+      lastBgFrame = timestamp;
+      const loadingEl = document.getElementById('loadingScreen');
+      if (loadingEl && !loadingEl.classList.contains('hidden')) return; // covered by boot screen
       const W = bgCanvas.width;
       const H = bgCanvas.height;
       if (W === 0 || H === 0) return;
@@ -2814,10 +3618,7 @@
           const y = mDrops[i] * 18;
           if (y >= 0) {
             bgCtx.fillStyle = '#ffffff';
-            bgCtx.shadowColor = '#ffffff';
-            bgCtx.shadowBlur = 8;
             bgCtx.fillText(char, x, y);
-            bgCtx.shadowBlur = 0;
             bgCtx.fillStyle = 'rgba(210, 210, 210, 0.45)';
             const prevChar = mChars.charAt(Math.floor(Math.random() * mChars.length));
             bgCtx.fillText(prevChar, x, y - 18);
@@ -2827,6 +3628,14 @@
         }
         return;
       }
+
+      if (currentMode === 'ascii-field') {
+        bgBass = audio.bass;
+        if (!bgCleared) { bgCtx.fillStyle = '#000000'; bgCtx.fillRect(0, 0, W, H); bgCleared = true; }
+        renderGlyphField(timestamp);
+        return;
+      }
+      bgCleared = false;
 
       if (currentMode === 'liquid-void') {
         // ── "Liquid Void" Incompressible Kinetic Particle Fluid ─────────────
@@ -2915,20 +3724,39 @@
             p.life = 0;
           }
 
-          // 4. Render Silky Luminous Trail
+          // 4. Queue trail into its (alpha, width) bucket
           const vMag = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
           const glowAlpha = Math.min(1, p.alpha * (0.8 + audio.bass * 0.9) + vMag * 0.08);
+          const aLvl = Math.min(ALPHA_LEVELS - 1, (glowAlpha * ALPHA_LEVELS) | 0);
+          const sLvl = Math.min(SIZE_LEVELS - 1, ((p.size - 0.7) / 1.7 * SIZE_LEVELS) | 0);
+          fluidBuckets[aLvl * SIZE_LEVELS + sLvl].push(p);
+        }
 
-          bgCtx.strokeStyle = `rgba(255, 255, 255, ${glowAlpha})`;
-          bgCtx.lineWidth = p.size * (1 + audio.bass * 0.45);
+        // 5. Draw: one stroke + one fill pass per bucket
+        const widthBoost = 1 + audio.bass * 0.45;
+        for (let b = 0; b < fluidBuckets.length; b++) {
+          const bucket = fluidBuckets[b];
+          if (!bucket.length) continue;
+          const aLvl = (b / SIZE_LEVELS) | 0;
+          const sLvl = b % SIZE_LEVELS;
+          const size = 0.7 + (sLvl + 0.5) * (1.7 / SIZE_LEVELS);
+          bgCtx.strokeStyle = ALPHA_STYLES[aLvl];
+          bgCtx.lineWidth = size * widthBoost;
           bgCtx.beginPath();
-          bgCtx.moveTo(p.oldX, p.oldY);
-          bgCtx.lineTo(p.x, p.y);
+          for (let i = 0; i < bucket.length; i++) {
+            const p = bucket[i];
+            bgCtx.moveTo(p.oldX, p.oldY);
+            bgCtx.lineTo(p.x, p.y);
+          }
           bgCtx.stroke();
-
-          // Bright stardust head point
-          bgCtx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, glowAlpha + 0.3)})`;
-          bgCtx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+          // Bright stardust heads, one level brighter than the trail
+          bgCtx.fillStyle = ALPHA_STYLES[Math.min(ALPHA_LEVELS - 1, aLvl + 2)];
+          const half = size / 2;
+          for (let i = 0; i < bucket.length; i++) {
+            const p = bucket[i];
+            bgCtx.fillRect(p.x - half, p.y - half, size, size);
+          }
+          bucket.length = 0;
         }
         return;
       }
@@ -2940,12 +3768,19 @@
         const horizonY = H * 0.65;
 
         // Horizon glow
-        const hGrad = bgCtx.createLinearGradient(0, horizonY - 35, 0, horizonY + 25);
-        hGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-        hGrad.addColorStop(0.5, `rgba(255, 255, 255, ${0.1 + audio.bass * 0.2})`);
-        hGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        bgCtx.fillStyle = hGrad;
+        // Gradient is cached; audio drives its strength through globalAlpha.
+        const gradKey = `${horizonY}`;
+        if (gradKey !== horizonGradKey) {
+          horizonGrad = bgCtx.createLinearGradient(0, horizonY - 35, 0, horizonY + 25);
+          horizonGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          horizonGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.3)');
+          horizonGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          horizonGradKey = gradKey;
+        }
+        bgCtx.globalAlpha = (0.1 + audio.bass * 0.2) / 0.3;
+        bgCtx.fillStyle = horizonGrad;
         bgCtx.fillRect(0, horizonY - 35, W, 60);
+        bgCtx.globalAlpha = 1;
 
         // Horizon sharp divider
         bgCtx.strokeStyle = `rgba(255, 255, 255, ${0.4 + audio.bass * 0.4})`;
@@ -3023,6 +3858,8 @@
       const s = String(now.getSeconds()).padStart(2, '0');
       const clockEl = document.getElementById('clock');
       if (clockEl) clockEl.textContent = `${h}:${m}:${s}`;
+      const dateEl = document.getElementById('trayDate');
+      if (dateEl) dateEl.textContent = now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).toLowerCase();
     }
     updateClock();
     setInterval(updateClock, 1000);
@@ -3044,88 +3881,426 @@
       }
     }
 
-    // ── Boot Sequence Systemd-Style Typing Log (No Cursor) ───────────────────
+    // ── Boot Screen: logo resolves from noise while services start ───────────
+    const BOOT_GLYPHS = {
+      K: ['██╗  ██╗','██║ ██╔╝','█████╔╝ ','██╔═██╗ ','██║  ██╗','╚═╝  ╚═╝'],
+      A: [' █████╗ ','██╔══██╗','███████║','██╔══██║','██║  ██║','╚═╝  ╚═╝'],
+      T: ['████████╗','╚══██╔══╝','   ██║   ','   ██║   ','   ██║   ','   ╚═╝   '],
+      O: [' ██████╗ ','██╔═══██╗','██║   ██║','██║   ██║','╚██████╔╝',' ╚═════╝ '],
+      S: ['███████╗','██╔════╝','███████╗','╚════██║','███████║','╚══════╝']
+    };
+    const BOOT_LOGO_ROWS = [0, 1, 2, 3, 4, 5].map(r => 'KATOS'.split('').map(c => BOOT_GLYPHS[c][r]).join(''));
+    const BOOT_NOISE = '░▒▓█▚▞╳#%&@$0123456789';
+
     const bootLines = [
-      { type: 'ok', msg: 'Mounted root filesystem /dev/nvme0n1p2 (ext4)' },
-      { type: 'ok', msg: 'Loaded kernel modules (zen-kernel, amdgpu, zram0)' },
-      { type: 'ok', msg: 'Started D-Bus System Message Bus & udev daemon' },
-      { type: 'ok', msg: 'Initialized AudioContext & WebAudio Low-Latency DSP' },
-      { type: 'warn', msg: 'Kernel audit: suspicious feline detected — oiupoyt was here' },
-      { type: 'ok', msg: 'Initialized Hyprland Wayland Compositor (border-radius: 0)' },
-      { type: 'ok', msg: 'Spawned Incompressible Kinetic Particle Void (380 vectors)' },
-      { type: 'ok', msg: 'Reached target Graphical Desktop Interface' }
+      { type: 'ok',   unit: 'systemd-fsck-root', msg: 'Checked root filesystem /dev/nvme0n1p2' },
+      { type: 'ok',   unit: 'zram-generator',    msg: 'Created swap on /dev/zram0' },
+      { type: 'ok',   unit: 'systemd-udevd',     msg: 'Started rule-based device manager' },
+      { type: 'ok',   unit: 'pipewire',          msg: 'Started PipeWire multimedia service' },
+      { type: 'warn', unit: 'audit',             msg: 'suspicious feline on tty1 (oiupoyt was here)' },
+      { type: 'ok',   unit: 'hyprland',          msg: 'Started Hyprland compositor (rounding = 0)' },
+      { type: 'ok',   unit: 'graphical.target',  msg: 'Reached target Graphical Interface' }
     ];
-    let bootIndex = 0;
+    const BOOT_LOG_VISIBLE = 6;
+    const BOOT_LINE_MS = 210;
+    const BOOT_LOGO_MS = BOOT_LINE_MS * bootLines.length;
+
     let bootTimer = null;
+    let bootRaf = null;
+    let bootDone = false;
+    let hasEnteredKatOS = false;
 
     function formatBootLine(item) {
-      if (item.type === 'warn') {
-        return `[ <span class="boot-status-warn">WARN</span> ] ${escapeHtml(item.msg)}`;
-      }
-      return `[  <span class="boot-status-ok">OK</span>  ] ${escapeHtml(item.msg)}`;
+      const tag = item.type === 'warn'
+        ? '[ <span class="boot-status-warn">WARN</span> ]'
+        : '[  <span class="boot-status-ok">OK</span>  ]';
+      return `${tag} ${escapeHtml(item.msg)}`;
+    }
+
+    function renderBootLogo(progress, settleAt) {
+      const logoEl = document.getElementById('bootLogo');
+      if (!logoEl) return;
+      logoEl.innerHTML = BOOT_LOGO_ROWS.map((row, r) => {
+        let html = '';
+        let noiseRun = '';
+        [...row].forEach((ch, c) => {
+          const settled = ch === ' ' || progress >= settleAt[r][c];
+          if (settled) {
+            if (noiseRun) { html += `<span class="bl-noise">${noiseRun}</span>`; noiseRun = ''; }
+            html += ch;
+          } else {
+            noiseRun += BOOT_NOISE[(Math.random() * BOOT_NOISE.length) | 0];
+          }
+        });
+        if (noiseRun) html += `<span class="bl-noise">${noiseRun}</span>`;
+        return `<span class="bl-row">${html}</span>`;
+      }).join('');
+    }
+
+    function setBootProgress(fraction) {
+      const pct = Math.round(Math.min(1, fraction) * 100);
+      const fill = document.getElementById('bootBarFill');
+      const pctEl = document.getElementById('bootPct');
+      if (fill) fill.style.width = pct + '%';
+      if (pctEl) pctEl.textContent = pct + '%';
+    }
+
+    function finishBoot() {
+      bootDone = true;
+      if (bootRaf) cancelAnimationFrame(bootRaf);
+      if (bootTimer) clearTimeout(bootTimer);
+      renderBootLogo(1, BOOT_LOGO_ROWS.map(row => [...row].map(() => 0)));
+      setBootProgress(1);
+      const bar = document.getElementById('bootBar');
+      const stage = document.getElementById('bootStage');
+      const sub = document.getElementById('bootSub');
+      if (bar) bar.classList.add('done');
+      if (stage) stage.textContent = `${bootLines.length}/${bootLines.length} units active`;
+      if (sub) sub.classList.add('visible');
     }
 
     function runBootSequence() {
       const logEl = document.getElementById('bootLog');
-      const subEl = document.getElementById('bootSub');
+      const stageEl = document.getElementById('bootStage');
+      const clockEl = document.getElementById('bootClock');
       if (!logEl) return;
+      if (clockEl) {
+        const now = new Date();
+        clockEl.textContent = `tty1  ${now.toTimeString().slice(0, 8)}`;
+      }
 
       if (prefersReducedMotion) {
-        bootLines.forEach(item => {
+        bootLines.slice(-BOOT_LOG_VISIBLE).forEach(item => {
           const line = document.createElement('div');
-          line.className = 'boot-log-line visible';
+          line.className = 'boot-log-line';
           line.innerHTML = formatBootLine(item);
           logEl.appendChild(line);
         });
-        if (subEl) subEl.classList.add('visible');
+        finishBoot();
         return;
       }
 
-      function appendNextLine() {
-        if (bootIndex >= bootLines.length) {
-          if (subEl) subEl.classList.add('visible');
-          return;
+      // Each logo cell settles at its own moment; left columns tend to lock first.
+      const settleAt = BOOT_LOGO_ROWS.map(row => [...row].map((_, c) =>
+        Math.min(0.97, (c / row.length) * 0.55 + Math.random() * 0.4)));
+      const start = performance.now();
+      let lastNoise = 0;
+      function logoFrame(now) {
+        if (bootDone) return;
+        const progress = Math.min(1, (now - start) / BOOT_LOGO_MS);
+        if (now - lastNoise > 45) {
+          renderBootLogo(progress, settleAt);
+          lastNoise = now;
         }
-        const item = bootLines[bootIndex++];
-        const line = document.createElement('div');
-        line.className = 'boot-log-line';
-        line.innerHTML = formatBootLine(item);
-        logEl.appendChild(line);
-        requestAnimationFrame(() => line.classList.add('visible'));
-
-        bootTimer = setTimeout(appendNextLine, 180);
+        if (progress < 1) bootRaf = requestAnimationFrame(logoFrame);
       }
-      bootTimer = setTimeout(appendNextLine, 120);
+      bootRaf = requestAnimationFrame(logoFrame);
+
+      let idx = 0;
+      function startNextUnit() {
+        if (bootDone) return;
+        if (idx >= bootLines.length) { finishBoot(); return; }
+        const item = bootLines[idx];
+        if (stageEl) stageEl.textContent = `starting ${item.unit}.service`;
+        bootTimer = setTimeout(() => {
+          const line = document.createElement('div');
+          line.className = 'boot-log-line';
+          line.innerHTML = formatBootLine(item);
+          logEl.appendChild(line);
+          while (logEl.children.length > BOOT_LOG_VISIBLE) logEl.removeChild(logEl.firstChild);
+          idx++;
+          setBootProgress(idx / bootLines.length);
+          startNextUnit();
+        }, BOOT_LINE_MS);
+      }
+      bootTimer = setTimeout(startNextUnit, 80);
     }
-    runBootSequence();
 
-    // ── Loading Screen Enter & Domino Cascade Wake ───────────────────────────
-    function enterKatOS() {
-      if (bootTimer) clearTimeout(bootTimer);
-      const loadingScreen = document.getElementById('loadingScreen');
-      if (loadingScreen && !loadingScreen.classList.contains('hidden')) {
-        loadingScreen.classList.add('hidden');
-        applyBgMode(true);
+    // ── Window Spawn: the taskbar katOS logo laser-projects each window ──────
+    // Phase 1: one laser rasters the window panel (structure, no text).
+    // Phase 2: lasers write the text at a constant speed in characters/second,
+    //   so every window and every beam moves at the same pace. The terminal
+    //   splits into two teams: one traces the Arch logo, one writes the info.
+    // Phases are paced by work, not by a fixed duration, and the sequence ends
+    // when the last job reports done, so nothing is cut short at the end.
+    const SPAWN_ORDER = ['win-about', 'win-projects', 'win-websites', 'win-skills', 'win-links', 'win-viz', 'win-term'];
+    const SPAWN_GAP_MS = 360;
+    const RASTER_MS = 230;
+    const WRITE_LASERS = 6;
+    const TERM_LOGO_LASERS = 3;
+    const TERM_INFO_LASERS = 4;
+    const WRITE_CPS = 420;      // characters per second, per laser
+    const MIN_ITEM_MS = 28;     // icons and very short labels
+    const RASTER_ROWS = 7;
+    const SPARK_MAX = 360;
+    const SPAWN_MAX_MS = 9000;  // safety net if rAF stalls (background tab)
+    const spawnTimers = [];
+    const canSpawnWindows = () => window.innerWidth > 900 && !prefersReducedMotion;
 
-        // Initial load domino cascade window wake animation
-        if (window.innerWidth > 900 && !prefersReducedMotion) {
-          windowRegistry.forEach((id, idx) => {
-            const win = document.getElementById(id);
-            if (win && !win.classList.contains('minimized')) {
-              win.classList.remove('opening');
-              setTimeout(() => {
-                win.classList.add('opening');
-                setTimeout(() => win.classList.remove('opening'), 300);
-              }, idx * 60);
+    const projector = { canvas: null, ctx: null, jobs: [], raf: 0, emitter: null, expected: 0, onDone: null, queue: [], nextStart: 0 };
+    const sparks = Array.from({ length: SPARK_MAX }, () => ({ x: 0, y: 0, vx: 0, vy: 0, life: 0 }));
+    let sparkCursor = 0;
+
+    function holdWindowsForSpawn() {
+      if (!canSpawnWindows()) return;
+      SPAWN_ORDER.forEach(id => {
+        const win = document.getElementById(id);
+        if (win) win.classList.add('spawn-wait');
+      });
+    }
+
+    function activateSpawnedWindow(win) {
+      topZIndex++;
+      win.style.zIndex = topZIndex;
+      document.querySelectorAll('.window').forEach(w => w.classList.remove('active'));
+      win.classList.add('active');
+      if (win.id === 'win-about') triggerAboutTypewriter();
+      updateTaskbar();
+    }
+
+    // Outermost elements that carry visible text or an icon glyph.
+    function collectTextTargets(root, clipRect) {
+      const picked = [];
+      const walk = el => {
+        for (const child of el.children) {
+          const ownText = [...child.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+          const isGlyph = child.tagName === 'I' || child.tagName === 'INPUT';
+          if (ownText || isGlyph) {
+            const r = child.getBoundingClientRect();
+            if (r.width && r.height && r.bottom > clipRect.top && r.top < clipRect.bottom) {
+              const chars = isGlyph ? 1 : Math.max(1, child.textContent.trim().length);
+              picked.push({ el: child, r, ms: Math.max(MIN_ITEM_MS, (chars / WRITE_CPS) * 1000) });
             }
-          });
+          } else {
+            walk(child);
+          }
         }
+      };
+      walk(root);
+      return picked.sort((a, b) => a.r.top - b.r.top || a.r.left - b.r.left);
+    }
 
-        setTimeout(() => {
-          playMusic();
-          focusTermInput();
-        }, 250);
+    // Split items into `count` contiguous lanes with roughly equal total time,
+    // so the beams in a team finish together.
+    function dealLanes(items, count) {
+      const lanes = Array.from({ length: count }, () => ({ items: [], total: 0 }));
+      const total = items.reduce((s, t) => s + t.ms, 0);
+      let acc = 0;
+      for (const t of items) {
+        const li = Math.min(count - 1, Math.floor((acc / Math.max(1, total)) * count));
+        lanes[li].items.push(t);
+        lanes[li].total += t.ms;
+        acc += t.ms;
       }
+      return lanes.filter(l => l.items.length);
+    }
+
+    function emitSparks(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        const s = sparks[sparkCursor];
+        sparkCursor = (sparkCursor + 1) % SPARK_MAX;
+        const a = Math.random() * Math.PI * 2;
+        const v = 0.4 + Math.random() * 1.6;
+        s.x = x; s.y = y;
+        s.vx = Math.cos(a) * v;
+        s.vy = Math.sin(a) * v - 0.4;
+        s.life = 1;
+      }
+    }
+
+    function startProjectionJob(win, t0) {
+      win.classList.remove('spawn-wait');
+      const r = win.getBoundingClientRect();
+      const targets = collectTextTargets(win, r);
+      targets.forEach(t => { t.el.style.clipPath = 'inset(0 100% 0 0)'; });
+      win.style.clipPath = 'inset(0 0 100% 0)';
+      activateSpawnedWindow(win);
+
+      // Teams: [{ lanes, strength }]. The terminal gets a logo team and an
+      // info team; every other window gets one team of WRITE_LASERS.
+      let teams;
+      const logoItems = targets.filter(t => t.el.classList.contains('ff-logo'));
+      if (logoItems.length) {
+        const rest = targets.filter(t => !t.el.classList.contains('ff-logo'));
+        teams = [
+          { lanes: dealLanes(logoItems, TERM_LOGO_LASERS), strength: 0.9 },
+          { lanes: dealLanes(rest, TERM_INFO_LASERS), strength: 0.7 }
+        ];
+      } else {
+        teams = [{ lanes: dealLanes(targets, WRITE_LASERS), strength: 0.75 }];
+      }
+      const writeMs = Math.max(...teams.flatMap(tm => tm.lanes.map(l => l.total)), 0);
+      projector.jobs.push({ win, r, t0, teams, targets, writeMs, done: false });
+    }
+
+    function finishJob(job) {
+      job.win.style.clipPath = '';
+      job.targets.forEach(t => { t.el.style.clipPath = ''; });
+      job.done = true;
+    }
+
+    function drawBeam(ctx, ex, ey, x, y, strength) {
+      ctx.strokeStyle = `rgba(255, 255, 255, ${0.12 * strength})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(x, y); ctx.stroke();
+      ctx.strokeStyle = `rgba(255, 255, 255, ${0.85 * strength})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(x, y); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+    }
+
+    // Advance one lane to elapsed time `el`; returns the beam point or null.
+    function stepLane(lane, el) {
+      let t = el;
+      for (const item of lane.items) {
+        if (t >= item.ms) { item.el.style.clipPath = ''; t -= item.ms; continue; }
+        const lp = t / item.ms;
+        item.el.style.clipPath = `inset(0 ${((1 - lp) * 100).toFixed(2)}% 0 0)`;
+        return [item.r.left + lp * item.r.width, item.r.top + item.r.height / 2];
+      }
+      return null;
+    }
+
+    function projectorFrame(now) {
+      // Start windows from the frame loop: if the main thread stalls, the next
+      // window still waits a full gap after the previous one actually started.
+      if (projector.queue.length && now >= projector.nextStart) {
+        startProjectionJob(projector.queue.shift(), now);
+        projector.nextStart = now + SPAWN_GAP_MS;
+      }
+      const { ctx, canvas, emitter } = projector;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = 'lighter';
+      const [ex, ey] = emitter;
+
+      for (const job of projector.jobs) {
+        if (job.done) continue;
+        const el = now - job.t0;
+        if (el < 0) continue;
+        const { r } = job;
+
+        if (el < RASTER_MS) {
+          // Boustrophedon raster: beam zig-zags while the reveal edge moves down.
+          const p = el / RASTER_MS;
+          const rowP = p * RASTER_ROWS;
+          const sweep = rowP % 1;
+          const x = r.left + ((Math.floor(rowP) % 2) ? 1 - sweep : sweep) * r.width;
+          const y = r.top + p * r.height;
+          job.win.style.clipPath = `inset(0 0 ${((1 - p) * 100).toFixed(2)}% 0)`;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+          ctx.fillRect(r.left, y - 0.5, r.width, 1);
+          drawBeam(ctx, ex, ey, x, y, 1);
+          emitSparks(x, y, 2);
+        } else if (el < RASTER_MS + job.writeMs) {
+          job.win.style.clipPath = '';
+          const wel = el - RASTER_MS;
+          for (const team of job.teams) {
+            for (const lane of team.lanes) {
+              const pt = stepLane(lane, wel);
+              if (!pt) continue;
+              drawBeam(ctx, ex, ey, pt[0], pt[1], team.strength);
+              if (Math.random() < 0.6) emitSparks(pt[0], pt[1], 1);
+            }
+          }
+        } else {
+          finishJob(job);
+        }
+      }
+
+      ctx.fillStyle = '#ffffff';
+      for (const s of sparks) {
+        if (s.life <= 0) continue;
+        s.x += s.vx; s.y += s.vy; s.vy += 0.05;
+        s.life -= 0.045;
+        ctx.globalAlpha = Math.max(0, s.life);
+        ctx.fillRect(s.x, s.y, 1.5, 1.5);
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+
+      const allQueued = projector.jobs.length === projector.expected;
+      // Sparks are cosmetic and do not hold the sequence open.
+      if (allQueued && projector.jobs.every(j => j.done)) {
+        const done = projector.onDone;
+        revealAllWindows();
+        if (done) done();
+        return;
+      }
+      // Windows start from the loop itself, so an empty frame must not end
+      // it; only the completion check above does.
+      if (projector.canvas) projector.raf = requestAnimationFrame(projectorFrame);
+    }
+
+    function revealAllWindows() {
+      spawnTimers.forEach(clearTimeout);
+      spawnTimers.length = 0;
+      cancelAnimationFrame(projector.raf);
+      projector.jobs.forEach(finishJob);
+      projector.jobs.length = 0;
+      projector.onDone = null;
+      projector.queue.length = 0;
+      sparks.forEach(s => { s.life = 0; });
+      if (projector.canvas) { projector.canvas.remove(); projector.canvas = null; }
+      document.getElementById('osLogoBtn')?.classList.remove('emitting');
+      document.querySelectorAll('.window').forEach(w => {
+        w.classList.remove('spawn-wait');
+        w.style.clipPath = '';
+      });
+    }
+
+    function spawnWindowsSequentially(onDone) {
+      if (!canSpawnWindows()) {
+        revealAllWindows();
+        onDone();
+        return;
+      }
+      const queue = SPAWN_ORDER
+        .map(id => document.getElementById(id))
+        .filter(win => win && !win.classList.contains('minimized'));
+
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const canvas = document.createElement('canvas');
+      canvas.id = 'projector';
+      canvas.width = Math.round(window.innerWidth * dpr);
+      canvas.height = Math.round(window.innerHeight * dpr);
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const logoBtn = document.getElementById('osLogoBtn');
+      const lr = logoBtn.getBoundingClientRect();
+      logoBtn.classList.add('emitting');
+      Object.assign(projector, {
+        canvas, ctx, emitter: [lr.left + lr.width / 2, lr.top + 2],
+        expected: queue.length, onDone
+      });
+
+      projector.queue = queue.slice();
+      projector.nextStart = performance.now() + 60;
+      cancelAnimationFrame(projector.raf);
+      projector.raf = requestAnimationFrame(projectorFrame);
+
+      // Safety net only: rAF does not tick in background tabs.
+      spawnTimers.push(setTimeout(() => {
+        const done = projector.onDone;
+        revealAllWindows();
+        if (done) done();
+      }, SPAWN_MAX_MS));
+    }
+
+    // ── Enter katOS: any click or key ────────────────────────────────────────
+    function enterKatOS() {
+      const loadingScreen = document.getElementById('loadingScreen');
+      if (hasEnteredKatOS || !loadingScreen) return;
+      hasEnteredKatOS = true;
+      if (!bootDone) finishBoot();
+      loadingScreen.classList.add('hidden');
+      applyBgMode(true);
+      playMusic();
+      spawnWindowsSequentially(() => {
+        bringToFront(document.getElementById('win-term'));
+        focusTermInput();
+      });
     }
     window.enterKatOS = enterKatOS;
 
@@ -3133,6 +4308,8 @@
     if (loadingScreen) {
       loadingScreen.addEventListener('click', enterKatOS);
     }
+    holdWindowsForSpawn();
+    runBootSequence();
 
     // ── Command Palette (Ctrl/Cmd+K) ─────────────────────────────────────────
     const cmdPalette = document.getElementById('cmdPalette');
@@ -3151,6 +4328,7 @@
       { id: 'viz', title: 'Open Visualizer (visualizer)', cat: 'window', icon: 'fas fa-wave-square', run: () => restoreWindow('win-viz') },
       { id: 'play', title: 'Toggle Music Play / Pause', cat: 'media', icon: 'fas fa-music', run: () => togglePlay() },
       { id: 'cycle-bg', title: 'Cycle Background Mode', cat: 'theme', icon: 'fas fa-layer-group', run: () => cycleBgMode() },
+      { id: 'bg-ascii', title: 'Background: Glyph Cloud', cat: 'theme', icon: 'fas fa-font', run: () => setBgMode('ascii-field') },
       { id: 'bg-liquid', title: 'Background: Liquid Void Fluid', cat: 'theme', icon: 'fas fa-droplet', run: () => setBgMode('liquid-void') },
       { id: 'bg-horizon', title: 'Background: Cyber 3D Horizon', cat: 'theme', icon: 'fas fa-mountain', run: () => setBgMode('cyber-horizon') },
       { id: 'bg-matrix', title: 'Background: KatOS Digital Rain', cat: 'theme', icon: 'fas fa-code', run: () => setBgMode('matrix-rain') },
@@ -3278,11 +4456,10 @@
       // Enter from boot screen
       const loadingEl = document.getElementById('loadingScreen');
       if (loadingEl && !loadingEl.classList.contains('hidden')) {
-        if (e.code === 'Space' || e.key === 'Enter') {
-          e.preventDefault();
-          enterKatOS();
-          return;
-        }
+        if (['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return;
+        e.preventDefault();
+        enterKatOS();
+        return;
       }
 
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
